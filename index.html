@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1022" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Contar Monedas y Dólares</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="veil"></div>
+
+  <div class="app">
+    <div class="header panel">
+      <div class="title"><span class="pulse"></span> Práctica: Contar Monedas y Dólares</div>
+      <div class="controls">
+        <button class="btn alt" id="btnSettings">⚙️ Settings</button>
+        <button class="btn" id="btnNew">🔁 Nuevo número</button>
+        <button class="btn warn" id="btnReset">🧹 Reset</button>
+      </div>
+    </div>
+
+    <div class="left panel">
+      <div class="target">
+        <div>
+          <h2 id="targetTitle">Objetivo</h2>
+          <div class="badge yellow" id="modeBadge">Modo: Guiado</div>
+          <div class="problem" id="problemText"></div>
+        </div>
+        <div class="big-amount" id="targetAmount">$0.00</div>
+      </div>
+
+      <div class="status">
+        <div class="badge green" id="assistBadge">Asistencia: ON</div>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="label">Total actual</div>
+            <div class="val" id="currentTotal">$0.00</div>
+          </div>
+          <div class="info-card">
+            <div class="label">Restante</div>
+            <div class="val" id="remaining">$0.00</div>
+          </div>
+          <div class="info-card">
+            <div class="label">Piezas</div>
+            <div class="val" id="piecesCount">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right panel">
+      <div class="row" style="justify-content:space-between; align-items:center; padding:6px 4px;">
+        <div class="badge" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25);">Selecciona monedas y billetes</div>
+        <div class="badge" id="levelBadge" style="background:rgba(99,102,241,0.25); border:1px solid rgba(99,102,241,0.45);">Niveles: 1</div>
+      </div>
+      <div class="money-grid" id="moneyGrid"></div>
+    </div>
+
+    <div class="tray panel">
+      <div class="tray-title">
+        <div class="badge" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25);">Bandeja</div>
+        <div class="row">
+          <button class="btn alt" id="btnConfirm">✅ Confirmar</button>
+          <button class="btn" id="btnUndo">↩️ Deshacer</button>
+        </div>
+      </div>
+      <div class="tray-grid" id="tray"></div>
+    </div>
+
+    <div class="footer">
+      <div class="badge" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25);">Consejo: toca un ítem en la bandeja para quitarlo.</div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <h3>Settings</h3>
+      <div class="row" style="margin-bottom:8px">
+        <div>
+          <div style="opacity:0.8; font-size:13px; margin-bottom:6px">Modo de juego</div>
+          <div class="seg" id="modeSeg">
+            <button data-mode="guided" class="active">Guiado (muestra suma)</button>
+            <button data-mode="challenge">Reto (oculta suma)</button>
+          </div>
+        </div>
+        <div>
+          <div style="opacity:0.8; font-size:13px; margin-bottom:6px">Asistencia visual</div>
+          <div class="seg" id="assistSeg">
+            <button data-assist="on" class="active">ON</button>
+            <button data-assist="off">OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin:10px 0 6px; opacity:0.9">Dificultad</div>
+      <div class="level-grid" id="levels">
+        <label class="chk"><input type="checkbox" data-level="1" checked> <strong>Nivel 1</strong> — <span>Menos de $1.00 (solo monedas)</span></label>
+        <label class="chk"><input type="checkbox" data-level="2" checked> <strong>Nivel 2</strong> — <span>Dólares sin centavos (solo billetes)</span></label>
+        <label class="chk"><input type="checkbox" data-level="3" checked> <strong>Nivel 3</strong> — <span>Hasta $10 con monedas</span></label>
+        <label class="chk"><input type="checkbox" data-level="4" checked> <strong>Nivel 4</strong> — <span>$10 a $250 con monedas</span></label>
+        <label class="chk"><input type="checkbox" data-level="5"> <strong>Nivel 5</strong> — <span>$1,000 a $1,500 (con billetes y monedas)</span></label>
+        <label class="chk"><input type="checkbox" data-level="6"> <strong>Nivel 6</strong> — <span>Problemas verbales (100 ejercicios)</span></label>
+        <label class="chk"><input type="checkbox" data-level="7"> <strong>Nivel 7</strong> — <span>Problemas verbales (lista de productos/precios)</span></label>
+      </div>
+
+      <!-- Bloqueo de denominaciones -->
+      <div style="margin:14px 0 6px; opacity:0.9">Denominaciones (mostrar/ocultar)</div>
+      <div class="denom-grid" id="denomGrid"></div>
+      <div class="row" style="justify-content:flex-end; gap:8px; margin-top:8px">
+        <button class="btn alt" id="btnEnableAll">Mostrar todo</button>
+      </div>
+
+      <div class="row" style="justify-content:flex-end; margin-top:14px">
+        <button class="btn" id="btnClose">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
